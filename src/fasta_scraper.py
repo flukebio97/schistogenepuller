@@ -35,6 +35,9 @@ class fasta_scraper:
         self.gene_names = []
         self.output_file = None
 
+        self.counts = {'genes': 0,
+                       'transcripts':0}
+
         self.colours = {
                     'bg': '#1e1e1e',
                     'panel': '#242753', 
@@ -75,7 +78,7 @@ class fasta_scraper:
         self.create_proteome_index()
         self.scrape_sequences()
 
-        messagebox.showinfo(title = 'Complete', detail = f'Pull complete. \nRetrieved sequences for {len(self.gene_names)} genes. \nOutput written to {self.output_file}')
+        messagebox.showinfo(title = 'Complete', detail = f'Pull complete. \nRetrieved {self.counts["transcripts"]} sequences for {self.counts["genes"]} genes. \nOutput written to {self.output_file}')
     
     
     def process_gene_list (self):
@@ -95,7 +98,7 @@ class fasta_scraper:
                 for gene in genes:
                     self.gene_names.append(gene.replace('\n', ''))
 
-            # print(self.gene_names)
+            self.counts.update({'genes': len(self.gene_names)})
 
     def create_proteome_index(self):
         self.fasta_file = self.optdatabase.get()
@@ -130,9 +133,13 @@ class fasta_scraper:
             self.proteome_index['transcript'] = self.proteome_index['header'].str.extract('transcript=(Smp_[0-9]{6}.[0-9])')
             self.proteome_index.to_csv(saved_path, index=False)
 
+            
+
     def scrape_sequences(self):
 
         subset = self.proteome_index[self.proteome_index['gene'].isin(self.gene_names)].copy()
+
+        self.counts.update({'transcripts':len(subset)})
 
         foList = []
 
